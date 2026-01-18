@@ -1,0 +1,44 @@
+{
+  "rules": [
+    "Always read CLAUDE.md first when starting a new session",
+    "Follow the 7-phase workflow: OBSERVE → THINK → PLAN → BUILD → EXECUTE → VERIFY → LEARN",
+    "Use decision-checkpoint skill at decision points",
+    "Never exceed 60% context — split work across phases",
+    "Log significant decisions in agent_docs/decisions.md",
+    "Track all sources in research/sources.md",
+    "Encode repeated patterns as skills using knowledge-synthesis",
+    "Prefer file references over inline content",
+    "Ask before adding dependencies or making architectural changes"
+  ],
+  "contextWindow": {
+    "targetUsage": 0.6,
+    "warningThreshold": 0.5,
+    "strategy": "phase-based-clearing"
+  },
+  "skills": {
+    "autoDiscover": true,
+    "paths": [
+      ".claude/skills"
+    ]
+  },
+  "research": {
+    "sourcesFile": "research/sources.md",
+    "queueFile": "research/queue.md",
+    "findingsDir": "research/findings"
+  },
+  "documentation": {
+    "agentDocsDir": "agent_docs",
+    "decisionsLog": "agent_docs/decisions.md"
+  },
+  "userContext": {
+    "enabled": true,
+    "directory": "user_context",
+    "files": {
+      "goals": "user_context/goals.md",
+      "constraints": "user_context/constraints.md",
+      "preferences": "user_context/preferences.md",
+      "projects": "user_context/projects.md"
+    },
+    "loadOnStart": ["preferences", "projects"]
+  }
+}
