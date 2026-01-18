@@ -61,7 +61,7 @@
   - **Thoughts System**: Persistent `thoughts/shared/` with plans, handoffs, research (sym-linked across repos)
   - **Specialized Agents**: 6 agents with strict boundaries (locator, analyzer, pattern-finder for code + thoughts)
   - **Command Pipeline**: `/create_plan` → `/iterate_plan` → `/implement_plan` → `/validate_plan`
-  - **Handoff Protocol**: Structured session continuity with JSON frontmatter, git context, action items
+  - **Handoff Protocol**: Structured session continuity with YAML frontmatter, git context, action items
   - **Parallel Research**: Spawn multiple agents concurrently, synthesize after all complete
   - **Verification Gates**: Automated vs. manual verification distinction, human approval checkpoints
   - **TODO Priority System**: TODO(0-4) + PERF for urgency classification

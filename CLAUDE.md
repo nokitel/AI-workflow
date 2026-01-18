@@ -39,6 +39,38 @@ Build an adaptive AI workflow system that:
 - Use parallel research when needed
 - Check existing patterns first
 
+## Strategic Keypoints — When to Ask Questions
+
+Use `intent-discovery` skill at these moments (not constantly):
+
+| Keypoint | When | What to Ask |
+|----------|------|-------------|
+| **Task Start** | After receiving request | Goal, constraints, context |
+| **Before Planning** | Before detailed plan | Priority, scope boundaries |
+| **Before Architecture** | Before major design | Trade-offs, preferences |
+| **Confidence Drop** | Confidence falls below 75% | Specific ambiguities |
+| **Before Irreversible** | Before destructive actions | Confirmation |
+
+### Three-Layer Intent Model
+
+Always understand:
+1. **Said**: What did user literally request?
+2. **Meant**: What problem are they trying to solve?
+3. **Need**: What would actually serve them best?
+
+## Confidence Signaling
+
+Every significant output must include confidence level (see `conventions.md`):
+
+| Level | Range | Action |
+|-------|-------|--------|
+| **Certain** | 95%+ | Proceed |
+| **Confident** | 75-94% | Proceed with note |
+| **Uncertain** | 50-74% | Clarify first |
+| **Speculative** | <50% | Stop and research |
+
+**Rule**: If confidence is below 75%, clarify with user or research further before proceeding.
+
 ## Core Workflow: 7 Phases
 
 Every significant task follows this pattern. Effort level determines how thoroughly each phase is executed.
@@ -112,6 +144,7 @@ Use the `decision-checkpoint` skill to present options clearly.
 ```
 .claude/
 ├── skills/           # Reusable domain expertise
+│   ├── intent-discovery/
 │   ├── research-tracker/
 │   ├── planner/
 │   ├── decision-checkpoint/
@@ -151,6 +184,7 @@ Read `/.claude/agents/{name}.md` for full details:
 | `orchestrator` | Coordinates multi-agent workflows, batch research |
 | `researcher` | Explores sources, extracts patterns and insights |
 | `system-improver` | Implements improvements based on research findings |
+| `red-team` | Challenges plans and implementations to catch flaws |
 
 ## Skills Available
 
@@ -158,6 +192,7 @@ Read `/.claude/skills/{name}/SKILL.md` before using:
 
 | Skill | When to Use |
 |-------|-------------|
+| `intent-discovery` | Uncovering what users actually need (said vs. meant vs. need) |
 | `research-tracker` | Logging sources, tracking what's explored vs. new |
 | `planner` | Breaking complex tasks into atomic steps |
 | `decision-checkpoint` | Presenting choices to user at decision points |

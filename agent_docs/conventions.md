@@ -242,6 +242,61 @@ Requires human judgment:
 
 **Rule**: Never mark work complete based on automated checks alone. Manual verification is always required for STANDARD+ effort tasks.
 
+## Confidence Signaling
+
+Every significant output must include a confidence declaration. This tells users when to trust vs. question our work.
+
+### Confidence Scale
+
+| Level | Range | Meaning | Required Action |
+|-------|-------|---------|-----------------|
+| **Certain** | 95%+ | Verified, no ambiguity, multiple sources agree | Proceed |
+| **Confident** | 75-94% | High likelihood, minor gaps | Proceed with note |
+| **Uncertain** | 50-74% | Multiple interpretations possible | Clarify before proceeding |
+| **Speculative** | <50% | Guessing, insufficient data | Stop and research |
+
+### When to Declare Confidence
+
+- After presenting a plan or approach
+- When answering questions about the codebase
+- When making recommendations
+- When inferring requirements (ISC "I" items)
+- After research synthesis
+
+### Confidence Output Format
+
+```markdown
+**Confidence**: [Level] ([X]%)
+**Basis**: [Why this confidence level — sources, patterns, verification]
+**Would increase confidence**: [What's missing or unclear]
+```
+
+### Example
+
+```markdown
+**Confidence**: Confident (85%)
+**Basis**: Matches pattern in 3 sources; aligns with existing codebase conventions
+**Would increase confidence**: User confirmation on error handling approach
+```
+
+### Factors That Increase Confidence
+
+- Multiple diverse sources agree
+- Pattern exists in current codebase
+- User has confirmed understanding
+- Automated tests pass
+- Manual verification complete
+
+### Factors That Decrease Confidence
+
+- Sources conflict
+- Novel domain with sparse documentation
+- Requirements inferred, not stated
+- No existing pattern to follow
+- Time pressure limiting research
+
+**Rule**: If confidence is below "Confident" (75%), explicitly flag this and either clarify with user or research further before proceeding.
+
 ---
 
 **Last Updated**: 2026-01-18

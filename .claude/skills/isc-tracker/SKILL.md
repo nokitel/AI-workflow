@@ -55,14 +55,27 @@ Every requirement has a source. Classify each one:
 ```markdown
 ## ISC Requirements
 
-| ID | Requirement | Source | Status | Notes |
-|----|-------------|--------|--------|-------|
-| S1 | User can reset password via email | Stated | Pending | User request |
-| S2 | Reset links expire after 24h | Stated | Pending | User request |
-| I1 | Email must be validated before sending | Inferred | Pending | Security requirement |
-| I2 | Rate limit reset requests | Inferred | Pending | Prevent abuse |
-| C1 | Use existing email service | Clarified | Pending | Confirmed with user |
+| ID | Requirement | Source | Confidence | Status | Notes |
+|----|-------------|--------|------------|--------|-------|
+| S1 | User can reset password via email | Stated | Certain | Pending | User request |
+| S2 | Reset links expire after 24h | Stated | Certain | Pending | User request |
+| I1 | Email must be validated before sending | Inferred | Confident | Pending | Security best practice |
+| I2 | Rate limit reset requests | Inferred | Uncertain | Pending | Needs confirmation |
+| C1 | Use existing email service | Clarified | Certain | Pending | Confirmed with user |
 ```
+
+### Confidence Levels
+
+Each requirement gets a confidence level (see `conventions.md` for full scale):
+
+| Level | When to Use |
+|-------|-------------|
+| **Certain** (95%+) | Stated requirements, confirmed clarifications |
+| **Confident** (75-94%) | Standard inferences based on best practices |
+| **Uncertain** (50-74%) | Inferences that could go multiple ways |
+| **Speculative** (<50%) | Guesses that need research or clarification |
+
+**Rule**: Any requirement with Uncertain or Speculative confidence MUST be clarified before implementation.
 
 ### Status Values
 
@@ -78,18 +91,22 @@ When receiving a task, present:
 
 ```markdown
 ### Stated Requirements (from your request)
-- S1: [Direct quote or paraphrase]
-- S2: [Direct quote or paraphrase]
+- S1: [Direct quote or paraphrase] — **Certain**
+- S2: [Direct quote or paraphrase] — **Certain**
 
 ### Inferred Requirements (logically necessary)
-- I1: [Requirement] — Reasoning: [why this is needed]
-- I2: [Requirement] — Reasoning: [why this is needed]
+- I1: [Requirement] — **Confident** — Reasoning: [why this is needed]
+- I2: [Requirement] — **Uncertain** — Reasoning: [why this is needed]
 
-### Needs Clarification
+### Low Confidence Items (need clarification)
+These items are below "Confident" level and require your input:
+- I2: [Uncertain item] — Could be X or Y, which do you prefer?
+
+### Additional Questions
 - [Question about ambiguous requirement]
 - [Choice between approaches]
 
-**Is my understanding correct?**
+**Is my understanding correct? Please confirm low-confidence items.**
 ```
 
 ## Common Inferred Requirements

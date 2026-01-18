@@ -186,6 +186,67 @@ Memory operations should be explicit:
 **Content**: [the content]
 ```
 
+## Session Retrospective
+
+At the end of significant sessions (STANDARD+ effort), capture a retrospective. This feeds the system's self-improvement.
+
+### Retrospective Template
+
+```markdown
+## Session Retrospective: YYYY-MM-DD
+
+**Task**: [What was accomplished]
+**Effort Level**: [STANDARD | THOROUGH | DETERMINED]
+**Duration**: [Approximate session length]
+
+### What Worked Well
+- [Pattern or approach that was effective]
+- [Decision that paid off]
+- [Tool or skill that helped]
+
+### What Caused Friction
+- [Where we got stuck or confused]
+- [What took longer than expected]
+- [What required rework]
+
+### Patterns Emerging
+- [Things done 2+ times that could become skills]
+- [Repeated questions that could be pre-answered]
+- [Workflows that could be automated]
+
+### User Feedback (Explicit or Implicit)
+- [Direct feedback from user]
+- [Signals of satisfaction/frustration]
+- [Preferences observed]
+
+### Improvement Candidates
+| Observation | Type | Priority |
+|-------------|------|----------|
+| [Pattern] | Skill / Command / Doc | High / Medium / Low |
+| [Pattern] | Skill / Command / Doc | High / Medium / Low |
+
+### Confidence in Retrospective
+**Accuracy**: [How confident are we in these observations?]
+**Actionability**: [Can we act on these learnings?]
+```
+
+### When to Write Retrospective
+
+| Condition | Action |
+|-----------|--------|
+| STANDARD+ task completed | Write retrospective |
+| Session ends with incomplete work | Include in handoff |
+| User gives explicit feedback | Capture immediately |
+| Pattern repeats 3+ times | Flag for skill creation |
+
+### Retrospective Flow
+
+```
+Session End → Retrospective → Promote Learnings → Update Warm Memory
+                    ↓
+            If 3+ patterns → knowledge-synthesis → New Skill/Command
+```
+
 ## Integration with Other Skills
 
 - Works with: `verify` — verification results may surface patterns to capture

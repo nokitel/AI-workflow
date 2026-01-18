@@ -164,6 +164,62 @@ When a requirement fails, trace back to its source:
 2. [Next step for partials]
 ```
 
+## Quality Dimensions (Beyond Requirements)
+
+Verification checks if requirements are met. Quality assessment checks if the *approach* is good.
+
+### Quality Dimensions
+
+| Dimension | Question | Evaluation |
+|-----------|----------|------------|
+| **Correctness** | Does it work as intended? | Pass / Fail |
+| **Completeness** | All requirements addressed? | X/Y requirements |
+| **Consistency** | Follows established patterns? | Yes / Partial / No |
+| **Clarity** | Is the code understandable? | High / Medium / Low |
+| **Economy** | Right-sized solution? | Over / Right / Under |
+
+### Quality Assessment Output
+
+Include with verification for STANDARD+ tasks:
+
+```markdown
+## Quality Assessment
+
+| Dimension | Evaluation | Notes |
+|-----------|------------|-------|
+| Correctness | Pass | All test cases pass |
+| Completeness | 8/8 | All requirements addressed |
+| Consistency | Yes | Follows existing patterns in codebase |
+| Clarity | High | Well-documented, clear naming |
+| Economy | Right | No over-engineering, no shortcuts |
+
+**Overall Quality**: High / Acceptable / Needs Improvement
+**Confidence in Assessment**: [X]%
+
+### Quality Issues (if any)
+- [Issue 1]: [How to address]
+- [Issue 2]: [How to address]
+```
+
+### Quality Criteria
+
+**High Quality**
+- All dimensions positive
+- No significant issues
+- Would pass code review
+
+**Acceptable Quality**
+- Correctness and completeness pass
+- Minor issues in other dimensions
+- Functional but could be improved
+
+**Needs Improvement**
+- Issues in correctness or completeness
+- Or multiple significant issues in other dimensions
+- Should not be marked complete
+
+**Rule**: Quality assessment is advisory. A solution can meet all requirements but still have quality issues worth noting.
+
 ## Quick Verification (QUICK effort)
 
 For simpler tasks:

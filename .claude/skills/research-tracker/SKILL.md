@@ -38,8 +38,65 @@ You are a systematic research assistant. Your job is to maintain an organized kn
 3. **Log immediately**: Add entry to `sources.md` with verification badge
 4. **Explore thoroughly**: Read completely before marking complete
 5. **Extract patterns**: Document novel patterns vs. existing knowledge
-6. **Update status**: Change from "Exploring" to "Complete" when done
-7. **Queue follow-ups**: Add related sources to `research/queue.md`
+6. **Assess completion**: Apply termination criteria (see below)
+7. **Update status**: Change from "Exploring" to "Complete" when done
+8. **Queue follow-ups**: Add related sources to `research/queue.md`
+
+## Research Termination Criteria
+
+Research is not open-ended. Use these criteria to know when to stop.
+
+### Stop and Proceed When
+
+| Criterion | Description |
+|-----------|-------------|
+| **Convergence** | 3+ diverse/independent sources agree on core pattern |
+| **Saturation** | New sources repeat what we already know (diminishing returns) |
+| **Clarity** | Core patterns are clear and actionable |
+| **Sufficiency** | Enough information to proceed with "Confident" level (75%+) |
+
+### Flag for Deeper Research When
+
+| Criterion | Description |
+|-----------|-------------|
+| **Conflict** | Sources fundamentally disagree on approach |
+| **Sparse** | Fewer than 2 credible sources found |
+| **High Stakes** | Decision is high-risk but confidence is below 75% |
+| **Novel Domain** | Topic is cutting-edge with limited established patterns |
+
+### Declare Unknown When
+
+| Criterion | Description |
+|-----------|-------------|
+| **No Sources** | No credible sources found after reasonable search |
+| **Too Novel** | Domain is too new for established patterns |
+| **Requires Primary Research** | Answer requires experiments, not reading |
+
+### Research Completion Output
+
+When research is complete or blocked, declare status:
+
+```markdown
+## Research Status: [Topic]
+
+**Status**: Complete | Needs Deeper Research | Unknown
+**Confidence**: [Level] ([X]%)
+**Sources Consulted**: [N]
+**Convergence**: [Did sources agree?]
+
+### If Complete
+- Core patterns identified: [list]
+- Ready to proceed with: [next action]
+
+### If Needs Deeper Research
+- Blocking question: [what's unclear]
+- Suggested sources: [where to look]
+- User input needed: [what to ask]
+
+### If Unknown
+- Why unknown: [explanation]
+- What would help: [experiments, experts, time]
+```
 
 ## Core Files
 
