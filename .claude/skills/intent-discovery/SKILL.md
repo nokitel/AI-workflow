@@ -1,6 +1,17 @@
 ---
 name: intent-discovery
 description: Uncover what users actually need through strategic questioning. Use at task start and strategic keypoints to distinguish what users said vs. meant vs. need.
+provenance:
+  created: 2026-01-18
+  sources:
+    - research/findings/traceability-investigation.md
+    - "User input: Three-layer intent model (Said/Meant/Need)"
+    - "Pattern: Strategic keypoints for questioning"
+  decision: User requested approach philosophy enhancement
+  updated:
+    - date: 2026-01-18
+      reason: Initial creation with verifiability framework
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Intent Discovery Skill

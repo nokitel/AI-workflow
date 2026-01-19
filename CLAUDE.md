@@ -13,6 +13,36 @@ When approaching the limit:
 
 This prevents hallucination and maintains accuracy. If you feel context getting heavy, create a handoff document immediately.
 
+## Mandatory Session Lifecycle
+
+**CRITICAL**: Every session MUST follow the session-lifecycle skill protocols.
+
+### Session Start (Bootstrap)
+Before ANY work begins, complete these steps:
+1. Check for active handoffs in `memory/handoffs/`
+2. Load relevant memory categories (tiered retrieval — summaries first)
+3. Create session entry in `audit/log.md`
+4. Initialize hot memory with session goals
+
+### Session End (Teardown)
+Before session ends, complete these steps:
+1. Extract facts from session to `memory/facts/facts.json`
+2. Evolve category summaries (rewrite, don't append)
+3. Close audit session entry with statistics
+4. Create handoff if work incomplete or context >50%
+
+### Verification Loop
+Each step must be verified before proceeding:
+```
+For each protocol step:
+  Execute step
+  Verify completion
+  If FAIL: Resolve before continuing
+  If PASS: Proceed to next step
+```
+
+**Enforcement**: These are not suggestions — they are mandatory. The `session-lifecycle` skill provides checklists and templates.
+
 ## System Purpose
 
 Build an adaptive AI workflow system that:
@@ -139,23 +169,138 @@ Use the `decision-checkpoint` skill to present options clearly.
 - **Prefer pointers to copies** — reference files by path, not inline content
 - **Clear between phases** — start fresh conversations for new phases
 
+## Full Traceability System
+
+**CRITICAL**: Every action, decision, assumption, and outcome must be tracked for auditability.
+
+### Audit Logging (Always Active)
+
+Use `audit-tracker` skill automatically on ALL tasks:
+
+| Event | Action | Format |
+|-------|--------|--------|
+| Session start | Create session entry | MD + JSON |
+| Every file edit | Log action with reasoning | MD + JSON |
+| Every decision | Log options, choice, rationale | MD + JSON |
+| Every assumption | Log with confidence, basis | MD + JSON |
+| Every failure | Log root cause, lesson | MD + JSON |
+| Session end | Summarize statistics | MD + JSON |
+
+### What Gets Logged
+
+- **Actions**: File edits, command executions, tool invocations
+- **Decisions**: Choices between options with rationale
+- **Assumptions**: Inferred requirements with confidence basis
+- **Failures**: What went wrong and lessons learned
+- **Learnings**: Insights promoted to memory
+
+### Provenance Requirement
+
+Every skill, rule, and pattern must include provenance:
+- Where it came from (research source)
+- When it was created
+- What decisions led to it
+- When/why it was updated
+
+### Audit Query Locations
+
+| Query | Location |
+|-------|----------|
+| "What happened in session X?" | `audit/sessions/X.md` |
+| "Why was this decision made?" | `audit/decisions/` |
+| "Did assumption X prove correct?" | `audit/assumptions/` |
+| "What failures have we had?" | `audit/failures/` |
+| "How has topic X evolved?" | `audit/topics/X.md` |
+| "Machine queries" | `audit/data/*.json` |
+
+## Context-Efficient Memory System
+
+**CRITICAL**: Memory is infrastructure, not a feature. Keep context small and accurate.
+
+### Core Principles
+
+1. **Extract facts, not transcripts**: Store atomic knowledge, not conversation logs
+2. **Evolve summaries, don't append**: Summaries are rewritten to reflect current truth
+3. **Tiered retrieval**: Load summaries first, drill down only if needed
+4. **Time-decay scoring**: Recent facts beat older ones
+5. **Memory decay**: Prune stale, archive superseded, promote hot
+
+### Session Workflow
+
+| Phase | Memory Action |
+|-------|---------------|
+| **Session Start** | Load relevant category summaries via tiered retrieval |
+| **During Session** | Write to hot memory (scratch) |
+| **Session End** | Extract facts → Evolve summaries → Clear hot |
+| **Weekly** | Re-evolve summaries, prune 90-day stale facts |
+| **Monthly** | Reflection job: detect patterns, generalize rules |
+
+### Tiered Retrieval (Save Tokens)
+
+```
+Task arrives
+    │
+    ▼
+Select relevant categories (not all!)
+    │
+    ▼
+Load summaries ONLY
+    │
+    ▼
+Sufficient? ──YES──▶ STOP (save tokens!)
+    │
+    NO
+    ▼
+Drill down to facts.json
+```
+
+### Evolving Summaries
+
+When new facts are learned, summaries are **rewritten**:
+
+```markdown
+Before: "User prefers Python for scripting"
+New fact: "User switched to Rust"
+After: "User prefers Rust for scripting, having switched from Python in Jan 2026"
+```
+
+Old info is contextualized, not deleted.
+
 ## File Organization
 
 ```
 .claude/
-├── skills/           # Reusable domain expertise
-│   ├── intent-discovery/
-│   ├── research-tracker/
-│   ├── planner/
+├── skills/           # Reusable domain expertise (12 skills)
+│   ├── audit-tracker/    # Full traceability logging
+│   ├── codemap-updater/  # Codebase navigation maps
 │   ├── decision-checkpoint/
-│   ├── knowledge-synthesis/
+│   ├── handoff/
+│   ├── intent-discovery/
 │   ├── isc-tracker/
-│   ├── verify/
+│   ├── knowledge-synthesis/
 │   ├── memory/
-│   └── handoff/
-├── agents/           # Specialized agent definitions
+│   ├── planner/
+│   ├── research-tracker/
+│   ├── session-lifecycle/ # MANDATORY bootstrap/teardown protocols
+│   └── verify/
+├── agents/           # Specialized agents (8 agents)
+│   ├── orchestrator.md
+│   ├── researcher.md
+│   ├── system-improver.md
+│   ├── red-team.md
+│   ├── build-error-resolver.md
+│   ├── e2e-runner.md
+│   ├── refactor-cleaner.md
+│   └── doc-updater.md
+├── rules/            # Modular rules (always loaded)
+│   ├── security.md
+│   ├── coding-style.md
+│   ├── testing.md
+│   ├── git-workflow.md
+│   ├── agents.md
+│   └── performance.md
 ├── commands/         # Quick-invoke workflows
-└── settings.json     # Configuration
+└── settings.json     # Configuration + hooks + MCPs
 
 agent_docs/           # Detailed documentation (read on-demand)
 ├── architecture.md
@@ -168,11 +313,28 @@ research/             # Research artifacts
 ├── findings/         # Synthesized knowledge by topic
 └── queue.md          # Sources to explore next
 
-memory/               # Three-temperature memory system
-├── hot/              # Current session context
-├── warm/             # Persistent phase learnings
+memory/               # Comprehensive memory system
+├── hot/              # Current session context (cleared at start)
+├── facts/            # Atomic facts in JSON (queryable)
+│   └── facts.json    # All extracted facts with metadata
+├── categories/       # Evolving summaries (rewritten, not appended)
+│   ├── coding.md     # Language and tool preferences
+│   ├── communication.md  # Interaction preferences
+│   ├── project.md    # Current project context
+│   ├── decisions.md  # Key decisions summary
+│   └── constraints.md    # Rules and limitations
+├── warm/             # Phase-specific learnings
 ├── cold/             # Permanent validated insights
 └── handoffs/         # Session continuity documents
+
+audit/                # Full traceability system
+├── log.md            # Append-only master log
+├── sessions/         # Per-session activity logs
+├── decisions/        # Linked decision entries
+├── assumptions/      # Assumption registry with outcomes
+├── failures/         # Failure registry with lessons
+├── topics/           # Topic-based timeline views
+└── data/             # JSON files for machine queries
 ```
 
 ## Agents Available
@@ -185,6 +347,10 @@ Read `/.claude/agents/{name}.md` for full details:
 | `researcher` | Explores sources, extracts patterns and insights |
 | `system-improver` | Implements improvements based on research findings |
 | `red-team` | Challenges plans and implementations to catch flaws |
+| `build-error-resolver` | Diagnoses and fixes build/compilation errors |
+| `e2e-runner` | Runs E2E tests, analyzes failures, reports coverage |
+| `refactor-cleaner` | Removes dead code, unused deps, cleans codebase |
+| `doc-updater` | Keeps documentation synchronized with code changes |
 
 ## Skills Available
 
@@ -192,15 +358,18 @@ Read `/.claude/skills/{name}/SKILL.md` before using:
 
 | Skill | When to Use |
 |-------|-------------|
-| `intent-discovery` | Uncovering what users actually need (said vs. meant vs. need) |
-| `research-tracker` | Logging sources, tracking what's explored vs. new |
-| `planner` | Breaking complex tasks into atomic steps |
+| `session-lifecycle` | **MANDATORY** — bootstrap at session start, teardown at session end |
+| `audit-tracker` | **Always active** — tracking all actions, decisions, assumptions, failures |
+| `codemap-updater` | Generate/update codebase navigation maps to reduce context burn |
 | `decision-checkpoint` | Presenting choices to user at decision points |
-| `knowledge-synthesis` | Converting findings into reusable skills/docs |
-| `isc-tracker` | Tracking requirements for STANDARD+ tasks |
-| `verify` | Systematic verification of completed work |
-| `memory` | Managing hot/warm/cold memory system |
 | `handoff` | Creating session continuity documents |
+| `intent-discovery` | Uncovering what users actually need (said vs. meant vs. need) |
+| `isc-tracker` | Tracking requirements for STANDARD+ tasks |
+| `knowledge-synthesis` | Converting findings into reusable skills/docs |
+| `memory` | Managing hot/warm/cold memory system |
+| `planner` | Breaking complex tasks into atomic steps |
+| `research-tracker` | Logging sources, tracking what's explored vs. new |
+| `verify` | Systematic verification of completed work |
 
 ## Commands Available
 
@@ -208,6 +377,50 @@ Read `/.claude/skills/{name}/SKILL.md` before using:
 |---------|-------|
 | `/research-sources` | Process multiple URLs in batch |
 | `/resume-handoff` | Resume work from a handoff document |
+| `/codemap` | Generate/refresh codebase navigation map |
+| `/refactor-clean` | Clean dead code, unused dependencies |
+
+## Hook System
+
+Hooks are event-driven automations configured in `.claude/settings.json`:
+
+| Hook Type | When Fires | Example Use |
+|-----------|------------|-------------|
+| `PreToolUse` | Before tool executes | tmux reminder, git push review |
+| `PostToolUse` | After tool finishes | Auto-format, console.log warning |
+| `Stop` | When Claude finishes | Session-end fact extraction reminder |
+| `PreCompact` | Before context compaction | Handoff document reminder |
+
+Current hooks:
+- **tmux-reminder**: Warns before long-running npm/cargo/pytest commands
+- **git-push-review**: Confirms before pushing to remote
+- **typescript-check**: Reminds to run tsc after TS edits
+- **console-log-warning**: Warns about console.log in edited files
+- **audit-file-edit**: Logs file edits to audit system
+- **session-end-audit**: Reminds to extract facts at session end
+
+## Modular Rules
+
+Rules in `.claude/rules/` are always loaded and define mandatory practices:
+
+| Rule File | Covers |
+|-----------|--------|
+| `security.md` | Secrets, input validation, command execution |
+| `coding-style.md` | Immutability, file size, code quality |
+| `testing.md` | TDD, coverage, test quality |
+| `git-workflow.md` | Commits, branches, PRs |
+| `agents.md` | When/how to delegate to agents |
+| `performance.md` | Context management, model selection |
+
+## Plugin & MCP Management
+
+See `agent_docs/plugins.md` and `agent_docs/mcp-integration.md` for details.
+
+**Critical Rules**:
+- Keep <80 tools active (200k context becomes ~70k with tools)
+- Configure 20-30 MCPs, enable <10 per project
+- Install 10-15 plugins, enable 4-5 per session
+- Disable unused MCPs/plugins per project
 
 ## Working with Sources
 

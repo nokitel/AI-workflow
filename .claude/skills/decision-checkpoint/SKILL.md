@@ -1,6 +1,16 @@
 ---
 name: decision-checkpoint
 description: Present options to user at decision points. Use when multiple valid approaches exist, trade-offs need evaluation, or choices will significantly affect outcomes.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/humanlayer.md
+    - "Pattern: Human-in-the-loop decision points"
+  decision: agent_docs/decisions.md#2026-01-17-decision-checkpoint-skill
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Decision Checkpoint Skill
@@ -143,6 +153,23 @@ Always end decision checkpoints with a clear prompt:
 - Works with: `planner` — decisions often arise during planning
 - Works with: `research-tracker` — research may surface conflicting approaches
 - Works with: `isc-tracker` — decisions become Clarified (C) requirements
+- Works with: `audit-tracker` — all decisions logged to `audit/decisions/`
+
+## Audit Integration
+
+When recording a decision:
+1. Create `audit/decisions/YYYY-MM-DD_title.md` with full decision record
+2. Append entry to `audit/data/decisions.json`
+3. Link from `agent_docs/decisions.md` if significant
+4. Update topic timeline if relevant topic exists
+
+```markdown
+**Audit Logged**:
+- Type: DECISION
+- ID: YYYY-MM-DD_title
+- Location: audit/decisions/, audit/data/decisions.json
+- Linked: agent_docs/decisions.md (if significant)
+```
 
 ---
 

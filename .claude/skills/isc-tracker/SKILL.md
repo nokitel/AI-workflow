@@ -1,6 +1,16 @@
 ---
 name: isc-tracker
 description: Track requirements with source attribution (Inferred, Stated, or Clarified). Use for STANDARD+ effort tasks to ensure all requirements are captured and verified.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/personal-ai-infrastructure.md
+    - "Pattern: ISC (Ideal State Criteria) from PAI Algorithm"
+  decision: agent_docs/decisions.md#2026-01-17-skill-structure
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # ISC Tracker Skill
@@ -155,6 +165,21 @@ Present ISC tables with clear action prompt:
 - Works with: `planner` — ISC table goes in plan for STANDARD+ tasks
 - Works with: `verify` — uses ISC table for row-by-row verification
 - Works with: `decision-checkpoint` — clarification rounds create C items
+- Works with: `audit-tracker` — all Inferred (I) items logged to `audit/assumptions/`
+
+## Audit Integration
+
+When creating Inferred (I) requirements:
+1. Log each assumption to `audit/assumptions/YYYY-MM.md`
+2. Append JSON entry to `audit/data/assumptions.json`
+3. Track outcome when requirement is later validated/invalidated
+
+```markdown
+**Audit Logged**:
+- Type: ASSUMPTION
+- ID: I[N]
+- Location: audit/assumptions/2026-01.md, audit/data/assumptions.json
+```
 
 ---
 

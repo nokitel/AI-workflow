@@ -1,5 +1,9 @@
 {
   "rules": [
+    "MANDATORY: Run session-lifecycle bootstrap BEFORE any work begins",
+    "MANDATORY: Run session-lifecycle teardown BEFORE session ends",
+    "MANDATORY: Extract facts at session end — no exceptions",
+    "MANDATORY: Create handoff if context >50% or work incomplete",
     "Always read CLAUDE.md first when starting a new session",
     "Follow the 7-phase workflow: OBSERVE → THINK → PLAN → BUILD → EXECUTE → VERIFY → LEARN",
     "Use decision-checkpoint skill at decision points",
@@ -8,8 +12,29 @@
     "Track all sources in research/sources.md",
     "Encode repeated patterns as skills using knowledge-synthesis",
     "Prefer file references over inline content",
-    "Ask before adding dependencies or making architectural changes"
+    "Ask before adding dependencies or making architectural changes",
+    "Log all file edits, decisions, and assumptions to audit system",
+    "Verify each checklist item before marking complete"
   ],
+  "enforcement": {
+    "_comment": "Enforcement configuration for mandatory protocols",
+    "sessionLifecycle": {
+      "bootstrapRequired": true,
+      "teardownRequired": true,
+      "factExtractionRequired": true,
+      "handoffThreshold": 0.5
+    },
+    "verification": {
+      "loopUntilPass": true,
+      "blockOnFailure": true,
+      "maxRetries": 3
+    },
+    "audit": {
+      "alwaysActive": true,
+      "dualFormat": true,
+      "requireProvenance": true
+    }
+  },
   "contextWindow": {
     "targetUsage": 0.6,
     "warningThreshold": 0.5,
@@ -40,5 +65,142 @@
       "projects": "user_context/projects.md"
     },
     "loadOnStart": ["preferences", "projects"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "name": "tmux-reminder",
+        "description": "Remind to use tmux for long-running commands",
+        "matcher": "tool == 'Bash' && tool_input.command matches '(npm|pnpm|yarn|cargo|pytest|pip|docker|make)'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -z \"$TMUX\" ]; then echo '[Hook] Consider tmux for session persistence' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "block-unnecessary-md",
+        "description": "Warn before creating unnecessary markdown files",
+        "matcher": "tool == 'Write' && tool_input.file_path matches '\\.md$' && !(tool_input.file_path matches '(README|CLAUDE|SKILL|findings|sources|handoff)')",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[Hook] Creating new .md file - is this necessary?' >&2"
+          }
+        ]
+      },
+      {
+        "name": "git-push-review",
+        "description": "Review before git push",
+        "matcher": "tool == 'Bash' && tool_input.command matches 'git push'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[Hook] About to push to remote - verify changes are ready' >&2"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "name": "typescript-check",
+        "description": "Type check after TypeScript edits",
+        "matcher": "tool == 'Edit' && tool_input.file_path matches '\\.(ts|tsx)$'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[Hook] TypeScript file edited - consider running tsc --noEmit' >&2"
+          }
+        ]
+      },
+      {
+        "name": "console-log-warning",
+        "description": "Warn about console.log in modified files",
+        "matcher": "tool == 'Edit'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if grep -q 'console.log' \"$TOOL_INPUT_FILE_PATH\" 2>/dev/null; then echo '[Hook] Warning: console.log detected in file' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "audit-file-edit",
+        "description": "Log file edits to audit system",
+        "matcher": "tool == 'Edit' || tool == 'Write'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[Audit] $(date -Iseconds) | FILE_EDIT | $TOOL_INPUT_FILE_PATH\" >> audit/log.md 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "name": "session-end-enforcement",
+        "description": "ENFORCE session teardown protocol",
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '\\n=== MANDATORY SESSION TEARDOWN ===' >&2; echo 'REQUIRED before session ends:' >&2; echo '  1. Extract facts to memory/facts/facts.json' >&2; echo '  2. Evolve category summaries' >&2; echo '  3. Close audit session entry' >&2; echo '  4. Create handoff if work incomplete' >&2; echo 'Use: /session-lifecycle teardown' >&2; echo '==================================\\n' >&2"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "name": "pre-compact-enforcement",
+        "description": "ENFORCE handoff creation before compaction",
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '\\n=== CONTEXT LIMIT APPROACHING ===' >&2; echo 'MANDATORY: Create handoff document NOW' >&2; echo '  Location: memory/handoffs/YYYY-MM-DD_task.md' >&2; echo '  Include: Summary, next steps, context' >&2; echo 'Use: /handoff skill immediately' >&2; echo '==================================\\n' >&2"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "name": "session-bootstrap-check",
+        "description": "Check if session bootstrap was completed",
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f /tmp/claude-session-bootstrap-$(date +%Y%m%d) ]; then echo '\\n[REMINDER] Session bootstrap may not be complete. Run /session-lifecycle if starting fresh.\\n' >&2; fi"
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "_comment": "MCP servers configured but disabled by default. Enable per-project as needed.",
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "disabled": true
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "disabled": true
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "disabled": true
+    }
+  },
+  "plugins": {
+    "_comment": "Recommended plugins - install via claude plugin marketplace",
+    "recommended": [
+      "typescript-lsp@claude-plugins-official",
+      "hookify@claude-plugins-official",
+      "mgrep@Mixedbread-Grep"
+    ]
   }
 }

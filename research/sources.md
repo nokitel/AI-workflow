@@ -195,14 +195,81 @@
 
 ## X/Twitter Threads
 
-*(None captured yet)*
+### [affaanmustafa: The Shorthand Guide to Everything Claude Code](https://x.com/affaanmustafa/status/2012378465664745795)
+- **Status**: ✅ Complete (Deep Dive)
+- **Date Added**: 2026-01-18
+- **Date Completed**: 2026-01-18
+- **Type**: X Thread
+- **Relevance**: Very High
+- **Author**: Affaan Mustafa (@affaanmustafa)
+- **Summary**: Comprehensive practitioner's guide after 10 months of daily Claude Code usage. Covers skills, commands, hooks, subagents, MCPs, plugins, rules, and context management.
+- **Detailed Findings**: See `research/findings/affaanmustafa-claude-code-guide.md`
+- **Key Insights**:
+  - **Context Window Reality**: 200k becomes ~70k effective with tools loaded
+  - **Hook System**: PreToolUse/PostToolUse/Stop for event-driven automation
+  - **MCP Management**: 20-30 configured, <10 enabled, <80 tools active
+  - **Codemap Pattern**: Auto-generate navigation maps to reduce context burn
+  - **Modular Rules**: Split CLAUDE.md into concern-based rules folder
+  - **Parallel Workflows**: /fork and git worktrees for multiple Claude instances
+  - **Plugin Ecosystem**: LSP, mgrep, hookify for enhanced functionality
+  - **Subagent Scoping**: Limited tools = focused execution
+- **Novel Patterns**:
+  - Hookify plugin for conversational hook creation
+  - Codemap updater skill for codebase navigation
+  - Per-project MCP disabling for context preservation
+  - tmux integration for long-running commands
+  - Git worktrees for parallel Claude instances
+- **Similar To**: Our skill structure, context management philosophy
+- **Gaps Identified** (All Addressed):
+  - [x] Hook system — implemented in settings.json
+  - [x] MCP integration — documented in agent_docs/mcp-integration.md
+  - [x] Plugin ecosystem — documented in agent_docs/plugins.md
+  - [x] Modular rules folder — created .claude/rules/
+  - [x] Codemap skill — created codemap-updater skill
+- **Adopted Patterns**:
+  - [x] Hook system architecture (PreToolUse, PostToolUse, Stop, PreCompact)
+  - [x] Codemap updater skill
+  - [x] Modular rules folder (6 rule files)
+  - [x] MCP/Plugin documentation
+  - [x] Additional subagents (4 new: build-error-resolver, e2e-runner, refactor-cleaner, doc-updater)
+
+### [rohit4verse: How to build an agent that never forgets](https://x.com/rohit4verse/status/2012925228159295810)
+- **Status**: ✅ Complete (Deep Dive)
+- **Date Added**: 2026-01-18
+- **Date Completed**: 2026-01-18
+- **Type**: X Thread
+- **Relevance**: Very High
+- **Author**: rohit4verse
+- **Summary**: Comprehensive guide to building production memory systems for AI agents. Three-layer architecture, conflict resolution, tiered retrieval, memory decay.
+- **Detailed Findings**: See `research/findings/context-engineering-memory.md`
+- **Key Insights**:
+  - **Memory is infrastructure, not a feature**
+  - **Three-Layer File-Based Memory**: Resources (raw) → Items (atomic facts) → Categories (evolving summaries)
+  - **Write Path**: Extract facts, batch by category, EVOLVE summaries (don't append)
+  - **Read Path**: Tiered retrieval (summaries first, drill down if needed)
+  - **Conflict Resolution**: Supersede old facts, preserve both for audit
+  - **Time-Decay Scoring**: Recent facts beat older ones
+  - **Memory Maintenance**: Nightly consolidation, weekly summarization, monthly reflection
+  - **Background Reflection**: Detect patterns, generalize into rules automatically
+- **Novel Patterns**:
+  - Evolving summaries that rewrite (not append)
+  - Time-decay formula: `final_score = relevance * (1 / (1 + age_days/30))`
+  - Conflict resolution with supersedes/superseded_by links
+  - Background 2 AM reflection jobs
+- **Adopted Patterns**:
+  - [x] Evolving summaries in memory skill
+  - [x] Tiered retrieval workflow
+  - [x] Fact extraction at session end
+  - [x] JSON + Markdown hybrid storage
+  - [x] Memory decay rules
+  - [x] Reflection job structure
 
 ---
 
 ## Meta
 
-**Total Sources**: 11
-- ✅ Complete: 6
+**Total Sources**: 13
+- ✅ Complete: 8
 - ⏸️ Partial: 3
 - 📋 Queued: 2
 

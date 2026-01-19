@@ -1,6 +1,16 @@
 ---
 name: handoff
 description: Create session continuity documents for resuming work later. Use when session ends with incomplete work, context is approaching 60% limit, or switching to a different task.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/humanlayer.md
+    - "Pattern: /create_handoff and /resume_handoff commands"
+  decision: agent_docs/decisions.md#2026-01-17-4-phase-workflow
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Handoff Skill
@@ -147,6 +157,29 @@ When creating a handoff:
 - Works with: `memory` — handoffs capture hot memory for continuity
 - Works with: `planner` — references current plan status
 - Works with: `isc-tracker` — includes ISC table status if applicable
+- Works with: `audit-tracker` — handoffs include session audit summary
+
+## Audit Integration
+
+When creating a handoff:
+1. Include link to current session's audit log
+2. Summarize audit statistics (actions, decisions, assumptions, failures)
+3. Link any pending assumptions that need follow-up
+
+Handoff should reference:
+```markdown
+## Audit Reference
+
+**Session Log**: audit/sessions/YYYY-MM-DD_HH-MM_description.md
+
+### Statistics
+| Type | Count |
+|------|-------|
+| Actions | X |
+| Decisions | X |
+| Assumptions (pending) | X |
+| Failures | X |
+```
 
 ---
 

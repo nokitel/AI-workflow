@@ -97,6 +97,28 @@
 
 ---
 
+### 2026-01-18: Full Traceability System
+
+**Decision**: Implement comprehensive audit logging with dual MD+JSON format, always-on automation, and full provenance tracking.
+
+**Context**: User requested every assumption, decision, and action to be tracked for auditability, learning, and future agent understanding.
+
+**Options Considered**:
+- Granularity: Every edit vs. ISC-linked vs. configurable → **Every edit**
+- Format: Markdown vs. JSON vs. both → **Both**
+- Automation: STANDARD+ only vs. always vs. manual → **Always**
+- Priority: Full now vs. iterative vs. research more → **Full now**
+
+**Rationale**: Maximum traceability enables auditing, learning from history, and institutional memory. The overhead is worth the capability.
+
+**Impact**: All sessions now create audit entries. Every action logged. Provenance required on all skills.
+
+**Full Record**: audit/decisions/2026-01-18_traceability-design.md
+
+**Revisit If**: Audit logs become unmanageably large, or simpler approach proves sufficient.
+
+---
+
 ## Pending Decisions
 
 - [ ] **Hook System**: Which hooks to implement first (SessionStart, PreToolUse?)
@@ -106,4 +128,4 @@
 
 ---
 
-**Last Updated**: 2026-01-17
+**Last Updated**: 2026-01-18

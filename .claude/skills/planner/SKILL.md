@@ -1,6 +1,18 @@
 ---
 name: planner
 description: Break complex tasks into clear, atomic steps. Use before implementing anything non-trivial to ensure work is well-structured and user-approved.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/personal-ai-infrastructure.md
+    - research/findings/humanlayer.md
+    - "Pattern: Effort classification (TRIVIAL → DETERMINED)"
+    - "Pattern: Be Skeptical, Be Interactive, Be Thorough"
+  decision: agent_docs/decisions.md#2026-01-17-4-phase-workflow
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Planner Skill

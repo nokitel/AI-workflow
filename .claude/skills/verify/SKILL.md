@@ -1,6 +1,17 @@
 ---
 name: verify
 description: Systematic verification of completed work. Use after BUILD/EXECUTE phases to verify all requirements are met through row-by-row ISC checks.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/humanlayer.md
+    - "Pattern: Automated vs manual verification split"
+    - "Pattern: Row-by-row ISC verification"
+  decision: agent_docs/decisions.md#2026-01-17-4-phase-workflow
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration, failure logging
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Verify Skill
@@ -258,6 +269,23 @@ Always end verification with clear status:
 - Works with: `isc-tracker` — provides the requirements table to verify
 - Works with: `planner` — verification happens after plan execution
 - Works with: `memory` — log verification results to warm memory
+- Works with: `audit-tracker` — failures logged to `audit/failures/`
+
+## Audit Integration
+
+When verification fails:
+1. Create `audit/failures/YYYY-MM-DD_title.md` with failure analysis
+2. Append entry to `audit/data/failures.json`
+3. Extract lesson and promote to warm memory
+4. Update topic timeline if relevant
+
+```markdown
+**Audit Logged**:
+- Type: FAILURE
+- ID: YYYY-MM-DD_title
+- Location: audit/failures/, audit/data/failures.json
+- Lesson promoted: memory/warm/[phase].md
+```
 
 ---
 

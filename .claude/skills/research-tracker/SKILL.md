@@ -1,6 +1,17 @@
 ---
 name: research-tracker
 description: Track sources, log findings, and manage the research knowledge base. Use when exploring new repos, articles, or documentation to ensure nothing is lost and patterns are captured.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/humanlayer.md
+    - research/findings/personal-ai-infrastructure.md
+    - "Pattern: Source tracking with verification badges"
+  decision: agent_docs/decisions.md#2026-01-17-research-directory-structure
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Research Tracker Skill

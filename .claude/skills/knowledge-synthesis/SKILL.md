@@ -1,6 +1,17 @@
 ---
 name: knowledge-synthesis
 description: Convert research findings and repeated patterns into reusable skills, docs, or rules. Use when patterns emerge that should be encoded for future use.
+provenance:
+  created: 2026-01-17
+  sources:
+    - research/findings/personal-ai-infrastructure.md
+    - "Pattern: Extract Alpha methodology"
+    - "Pattern: Pack architecture for capability bundles"
+  decision: agent_docs/decisions.md#2026-01-17-skill-structure
+  updated:
+    - date: 2026-01-18
+      reason: Added audit-tracker integration
+      session: audit/sessions/2026-01-18_traceability-implementation.md
 ---
 
 # Knowledge Synthesis Skill
