@@ -12,6 +12,9 @@ provenance:
     - date: 2026-01-18
       reason: Added audit-tracker integration, failure logging
       session: audit/sessions/2026-01-18_traceability-implementation.md
+    - date: 2026-01-19
+      reason: Added checkpoint-based enforcement (Gate 7)
+      session: memory/handoffs/2026-01-19_enforcement-system-implementation.md
 ---
 
 # Verify Skill
@@ -286,6 +289,113 @@ When verification fails:
 - Location: audit/failures/, audit/data/failures.json
 - Lesson promoted: memory/warm/[phase].md
 ```
+
+---
+
+## Gate 7: Verification Checkpoint
+
+Verification creates the checkpoint required before session close.
+
+### Pre-Verification Checks
+
+Before running verification, validate the execution chain:
+
+```
+Check task chain:
+  - plan-approved.json exists?
+  - All expected task-{N}-complete.json exist?
+  - Plan file shows all tasks with status?
+  - memory-updated.json exists?
+
+If any missing: FAIL verification
+If all present: Proceed to content verification
+```
+
+### Cross-Reference Validation
+
+Verify task checkpoints match plan:
+
+```
+For each task in plan:
+  - task-{N}-complete.json exists?
+  - Status in checkpoint matches status in plan?
+  - Files modified match plan expectations?
+
+Count:
+  - Tasks completed
+  - Tasks blocked
+  - Tasks skipped
+
+If completed + blocked + skipped != total tasks: FAIL
+```
+
+### Verification Checkpoint
+
+After successful verification, create `.claude/checkpoints/verification.json`:
+
+```json
+{
+  "session_id": "2026-01-19_12-00_enforcement-impl",
+  "verified_at": "2026-01-19T15:30:00Z",
+  "plan_file": "plans/2026-01-19_enforcement-impl.md",
+  "task_summary": {
+    "total": 8,
+    "completed": 7,
+    "blocked": 1,
+    "skipped": 0
+  },
+  "task_checkpoints_validated": [
+    ".claude/checkpoints/task-1-complete.json",
+    ".claude/checkpoints/task-2-complete.json",
+    ".claude/checkpoints/task-3-complete.json",
+    ".claude/checkpoints/task-4-complete.json",
+    ".claude/checkpoints/task-5-complete.json",
+    ".claude/checkpoints/task-6-complete.json",
+    ".claude/checkpoints/task-7-complete.json",
+    ".claude/checkpoints/task-8-complete.json"
+  ],
+  "memory_checkpoint_validated": ".claude/checkpoints/memory-updated.json",
+  "isc_verification": {
+    "stated_met": 5,
+    "stated_total": 5,
+    "inferred_met": 3,
+    "inferred_total": 4,
+    "clarified_met": 2,
+    "clarified_total": 2
+  },
+  "quality_assessment": {
+    "correctness": "pass",
+    "completeness": "8/9",
+    "consistency": "yes",
+    "clarity": "high",
+    "economy": "right"
+  },
+  "overall_status": "pass",
+  "blockers": [
+    {
+      "task_id": 4,
+      "reason": "External API not available"
+    }
+  ]
+}
+```
+
+### Validation Script
+
+Use `.claude/scripts/validate-verification.sh` to check:
+- All task checkpoints referenced exist
+- Task counts are accurate
+- No orphaned checkpoints
+- Memory checkpoint exists
+
+### Gate Enforcement
+
+Verification checkpoint is required before:
+- `session-complete.json` can be created
+- Session can be closed normally
+- Handoff document can be finalized
+
+Without verification checkpoint, session must end with handoff noting incomplete verification.
 
 ---
 

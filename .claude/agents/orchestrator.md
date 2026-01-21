@@ -241,6 +241,181 @@ After workflow completes:
 [What went well, what to improve in the process]
 ```
 
+## Agent Health & Circuit Breaker
+
+The orchestrator tracks agent health and implements circuit breaker pattern to prevent cascading failures.
+
+### Agent Health States
+
+| State | Success Rate | Behavior |
+|-------|--------------|----------|
+| **HEALTHY** | ≥80% | Normal operation, proceed with delegation |
+| **DEGRADED** | 50-79% | Log warnings, consider fallback, proceed with caution |
+| **OPEN** | <50% | Stop calling agent, use fallback strategy |
+
+### Health Tracking
+
+Maintain health data in `audit/data/agent-metrics.json`:
+
+```json
+{
+  "agents": {
+    "researcher": {
+      "invocations": 15,
+      "successes": 14,
+      "failures": 1,
+      "success_rate": 0.93,
+      "circuit_state": "HEALTHY",
+      "last_failure": null,
+      "opened_at": null
+    }
+  }
+}
+```
+
+### Circuit Breaker Thresholds
+
+| Metric | Threshold | Action |
+|--------|-----------|--------|
+| Consecutive failures | 3 | Open circuit |
+| Failure rate window | Last 10 invocations | Calculate health state |
+| Recovery timeout | 5 minutes | Try half-open state |
+| Half-open success | 2 consecutive | Close circuit |
+
+### Recovery Procedure
+
+```
+Circuit OPEN (agent failing)
+         │
+         ▼
+    Wait 5 minutes
+         │
+         ▼
+    HALF-OPEN: Try one request
+         │
+    ┌────┴────┐
+    ▼         ▼
+ Success    Failure
+    │         │
+    ▼         ▼
+ Try again  Stay OPEN
+    │       (reset timer)
+    ▼
+ 2 successes?
+    │
+    ▼
+ HEALTHY
+```
+
+### Fallback Strategies
+
+| Agent | Primary Fallback | Secondary Fallback |
+|-------|------------------|-------------------|
+| researcher | Return cached findings | Ask user to provide summary |
+| system-improver | Queue for later | Break into smaller tasks |
+| red-team | Skip with warning | Proceed with explicit risk note |
+| code-reviewer | Use linting only | Defer to human review |
+| security-reviewer | Use static analysis | Escalate to user |
+| build-error-resolver | Standard debug flow | Ask user for help |
+| e2e-runner | Run subset of tests | Skip with warning |
+| refactor-cleaner | Skip optimization | Manual review later |
+| doc-updater | Add TODO markers | Queue for next session |
+
+### Alerting
+
+When circuit opens:
+```markdown
+⚠️ Agent Circuit Open
+
+**Agent**: [agent-name]
+**Reason**: [consecutive failures / low success rate]
+**Last Failure**: [error summary]
+**Fallback**: [what's being used instead]
+
+Options:
+A. Continue with fallback
+B. Retry agent manually
+C. Pause and investigate
+```
+
+---
+
+## Output Validation Between Agents
+
+Before passing output from one agent to another, validate it meets quality standards.
+
+### Validation Checklist
+
+| Check | What to Verify | Failure Action |
+|-------|----------------|----------------|
+| **Non-empty** | Response is not null/empty | Retry or fallback |
+| **Not error** | Response doesn't contain error indicators | Log and retry |
+| **Has structure** | Expected sections/fields exist | Request retry with clarification |
+| **Actionable** | Response enables next step | Clarify requirements |
+| **Within bounds** | Token count reasonable | Summarize if too large |
+
+### Error Indicators to Detect
+
+```markdown
+Poison pill patterns (agent failure signals):
+- "I don't know"
+- "I cannot"
+- "Error:"
+- "Failed to"
+- Empty response
+- Only whitespace
+- Truncated output (ends mid-sentence)
+- Request echo (just repeated the prompt)
+```
+
+### Validation Flow
+
+```
+Agent A completes
+        │
+        ▼
+  Check non-empty? ──NO──▶ Retry (max 2)
+        │
+       YES
+        ▼
+  Check not error? ──NO──▶ Log failure, retry
+        │
+       YES
+        ▼
+  Has expected structure? ──NO──▶ Request clarification
+        │
+       YES
+        ▼
+  Is actionable? ──NO──▶ Ask for more specifics
+        │
+       YES
+        ▼
+  Pass to Agent B
+```
+
+### Handoff Format Between Agents
+
+When passing work between agents, include:
+
+```markdown
+## Agent Handoff: [source] → [target]
+
+**Context**: [Why target agent is being invoked]
+**Input Summary**: [Key points from source agent's output]
+**Expected Output**: [What target agent should produce]
+**Validation Criteria**: [How to verify output is acceptable]
+**Fallback**: [What to do if target agent fails]
+```
+
+### Recovery from Validation Failure
+
+1. **First failure**: Retry with same prompt
+2. **Second failure**: Retry with clarified prompt
+3. **Third failure**: Use fallback strategy
+4. **Fallback fails**: Escalate to user
+
+---
+
 ## Quality Gates
 
 Before completing orchestration:

@@ -98,9 +98,37 @@
 - **Type**: GitHub Repo (Curated List)
 - **Relevance**: Medium
 - **Summary**: Curated collection of Claude Skills and resources.
-- **Follow-up**: 
+- **Follow-up**:
   - Scan for skills relevant to workflow/orchestration
   - Note interesting patterns
+
+### [michaelshimeles/ralphy](https://github.com/michaelshimeles/ralphy)
+- **Status**: ✅ Complete (Deep Dive)
+- **Date Added**: 2026-01-21
+- **Date Completed**: 2026-01-21
+- **Type**: GitHub Repo
+- **Relevance**: Medium (task orchestration, NOT verification-focused)
+- **Author**: Michael Shimeles
+- **Summary**: Autonomous AI coding loop that wraps AI CLI tools to run tasks until completion. Focuses on task orchestration and parallel execution. Does NOT implement human-in-the-loop patterns or step-by-step verification.
+- **Detailed Findings**: See `research/findings/ralphy-verification-patterns.md`
+- **Key Insights**:
+  - **Full Autonomy Mode**: Uses `--dangerously-skip-permissions` for all engines
+  - **Trust-Based Verification**: Instructs AI to test its own work, trusts exit code
+  - **Retry Logic**: Handles transient API/network failures (rate limits, timeouts)
+  - **Parallel Execution**: Git worktrees for isolated parallel agents
+  - **AI Merge Conflict Resolution**: One actual verification pattern (checks conflicts remain)
+  - **Project Auto-Detection**: Detects language/framework from package.json, pyproject.toml, etc.
+- **Critical Gaps vs. User Requirements**:
+  - NO human-in-the-loop patterns (full auto only)
+  - NO step-by-step verification (atomic task execution)
+  - NO checkpoint/gate mechanisms
+  - NO uncertainty handling (just retry on failure)
+  - NO proof that output works (trusts AI self-verification)
+- **Patterns Worth Considering**:
+  - Retryable error pattern detection
+  - Step detection from AI tool calls (could trigger verification)
+  - Project auto-detection for smart defaults
+- **NOT Adopted**: Full autonomy mode, trust-based verification, atomic tasks without sub-step gates
 
 ---
 
@@ -233,6 +261,33 @@
   - [x] MCP/Plugin documentation
   - [x] Additional subagents (4 new: build-error-resolver, e2e-runner, refactor-cleaner, doc-updater)
 
+### [ghumare64: Agents 201 - Orchestrating Multiple Agents](https://x.com/ghumare64/status/2012136491133145364)
+- **Status**: ✅ Complete (Deep Dive)
+- **Date Added**: 2026-01-19
+- **Date Completed**: 2026-01-19
+- **Type**: X Thread
+- **Relevance**: High
+- **Author**: ghumare64
+- **Summary**: Comprehensive guide to multi-agent orchestration covering three patterns (Supervisor, Swarm, Hierarchical), communication strategies, memory architecture, and production considerations.
+- **Detailed Findings**: See `research/findings/multi-agent-orchestration-patterns.md`
+- **Key Insights**:
+  - **Three Orchestration Patterns**: Supervisor (3-8 agents), Swarm (peer-to-peer), Hierarchical (10+)
+  - **Communication Strategies**: Shared State (start here), Message Passing, Handoffs
+  - **Token Economics**: Multi-agent can 10x costs vs single agent
+  - **Circuit Breakers**: Stop calling failing agents after N failures
+  - **Poison Pills**: Validate output before passing between agents
+- **Novel Patterns**:
+  - Circuit breaker pattern for agent failure isolation
+  - Output validation to prevent poison pill propagation
+  - Per-agent token tracking for cost awareness
+  - Episodic memory for cross-agent learning
+- **Similar To**: Our orchestrator (Supervisor pattern), handoff skill, shared state via files
+- **Adoption Recommendations**:
+  - [High] Add circuit breaker concept to orchestrator
+  - [High] Add output validation between agents
+  - [Medium] Document pattern choice explicitly
+  - [Medium] Add agent cost estimates
+
 ### [rohit4verse: How to build an agent that never forgets](https://x.com/rohit4verse/status/2012925228159295810)
 - **Status**: ✅ Complete (Deep Dive)
 - **Date Added**: 2026-01-18
@@ -268,9 +323,26 @@
 
 ## Meta
 
-**Total Sources**: 13
-- ✅ Complete: 8
+**Total Sources**: 15
+- ✅ Complete: 10
 - ⏸️ Partial: 3
 - 📋 Queued: 2
 
-**Last Updated**: 2026-01-18
+**Last Updated**: 2026-01-21
+
+---
+
+## System Improvements From Research
+
+**Skills Added**: 14 (was 12)
+- mgrep (semantic search)
+- tdd-workflow (test-driven development)
+
+**Agents Added**: 10 (was 8)
+- code-reviewer (quality review)
+- security-reviewer (OWASP security analysis)
+
+**Enforcement Improvements**:
+- Pre-research verification hook
+- check-source-exists.sh script
+- Pre-action verification loop in intent-discovery

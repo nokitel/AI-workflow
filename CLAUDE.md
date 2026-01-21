@@ -270,7 +270,7 @@ Old info is contextualized, not deleted.
 
 ```
 .claude/
-├── skills/           # Reusable domain expertise (12 skills)
+├── skills/           # Reusable domain expertise (14 skills)
 │   ├── audit-tracker/    # Full traceability logging
 │   ├── codemap-updater/  # Codebase navigation maps
 │   ├── decision-checkpoint/
@@ -279,16 +279,20 @@ Old info is contextualized, not deleted.
 │   ├── isc-tracker/
 │   ├── knowledge-synthesis/
 │   ├── memory/
+│   ├── mgrep/            # Enhanced semantic search
 │   ├── planner/
 │   ├── research-tracker/
 │   ├── session-lifecycle/ # MANDATORY bootstrap/teardown protocols
+│   ├── tdd-workflow/     # Test-driven development
 │   └── verify/
-├── agents/           # Specialized agents (8 agents)
+├── agents/           # Specialized agents (10 agents)
 │   ├── orchestrator.md
 │   ├── researcher.md
 │   ├── system-improver.md
 │   ├── red-team.md
 │   ├── build-error-resolver.md
+│   ├── code-reviewer.md      # Quality review
+│   ├── security-reviewer.md  # Security analysis
 │   ├── e2e-runner.md
 │   ├── refactor-cleaner.md
 │   └── doc-updater.md
@@ -348,6 +352,8 @@ Read `/.claude/agents/{name}.md` for full details:
 | `system-improver` | Implements improvements based on research findings |
 | `red-team` | Challenges plans and implementations to catch flaws |
 | `build-error-resolver` | Diagnoses and fixes build/compilation errors |
+| `code-reviewer` | Quality and correctness review |
+| `security-reviewer` | Security vulnerability analysis (OWASP focus) |
 | `e2e-runner` | Runs E2E tests, analyzes failures, reports coverage |
 | `refactor-cleaner` | Removes dead code, unused deps, cleans codebase |
 | `doc-updater` | Keeps documentation synchronized with code changes |
@@ -367,8 +373,10 @@ Read `/.claude/skills/{name}/SKILL.md` before using:
 | `isc-tracker` | Tracking requirements for STANDARD+ tasks |
 | `knowledge-synthesis` | Converting findings into reusable skills/docs |
 | `memory` | Managing hot/warm/cold memory system |
+| `mgrep` | Enhanced semantic and web search |
 | `planner` | Breaking complex tasks into atomic steps |
 | `research-tracker` | Logging sources, tracking what's explored vs. new |
+| `tdd-workflow` | Test-driven development with red-green-refactor |
 | `verify` | Systematic verification of completed work |
 
 ## Commands Available
@@ -439,6 +447,31 @@ When patterns emerge that should be reusable:
 3. Add examples and guidelines
 4. Reference external files for detailed content
 
+## Pre-Research Verification (MANDATORY)
+
+**CRITICAL**: Before analyzing ANY external source (URL, repo, article), you MUST verify it hasn't already been researched.
+
+### Verification Steps
+
+1. **STOP** — Do not start analysis immediately
+2. **CHECK** — Search `research/sources.md` for the URL
+3. **RUN** — `.claude/scripts/check-source-exists.sh <url>`
+4. **IF EXISTS** — Read existing findings in `research/findings/`, ask user what's NEW to explore
+5. **IF NEW** — Invoke `/research-tracker` skill and follow its protocol
+
+### Why This Matters
+
+Duplicate research wastes context, creates conflicting findings, and indicates a system enforcement failure. This verification is mechanism-based, not just documentation-based.
+
+### Pre-Action Self-Check
+
+Before executing any task, ask yourself:
+- Have I checked for existing work on this topic?
+- Am I about to duplicate something?
+- What verification step am I skipping?
+
+If unsure, **STOP and verify** before proceeding.
+
 ## Anti-Patterns to Avoid
 
 - Starting implementation before planning
@@ -448,6 +481,7 @@ When patterns emerge that should be reusable:
 - Duplicating knowledge — use references
 - Ignoring research phase for "simple" tasks
 - Exceeding 60% context without handoff
+- **Researching a source without checking sources.md first**
 
 ## Bootstrap Tasks
 

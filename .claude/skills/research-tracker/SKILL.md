@@ -12,6 +12,9 @@ provenance:
     - date: 2026-01-18
       reason: Added audit-tracker integration
       session: audit/sessions/2026-01-18_traceability-implementation.md
+    - date: 2026-01-19
+      reason: Added checkpoint-based enforcement (Gate 2)
+      session: memory/handoffs/2026-01-19_enforcement-system-implementation.md
 ---
 
 # Research Tracker Skill
@@ -47,11 +50,90 @@ You are a systematic research assistant. Your job is to maintain an organized kn
 1. **Check existing sources**: Search `research/sources.md` for the URL
 2. **Verify accessibility**: Confirm URL returns HTTP 200
 3. **Log immediately**: Add entry to `sources.md` with verification badge
-4. **Explore thoroughly**: Read completely before marking complete
-5. **Extract patterns**: Document novel patterns vs. existing knowledge
-6. **Assess completion**: Apply termination criteria (see below)
-7. **Update status**: Change from "Exploring" to "Complete" when done
-8. **Queue follow-ups**: Add related sources to `research/queue.md`
+4. **Create research file**: Create `research/active/{session_id}.md` with findings
+5. **Explore thoroughly**: Read completely before marking complete
+6. **Extract patterns**: Document novel patterns vs. existing knowledge
+7. **Assess completion**: Apply termination criteria (see below)
+8. **Update status**: Change from "Exploring" to "Complete" when done
+9. **Create checkpoint**: Create `.claude/checkpoints/research.json` (Gate 2)
+10. **Queue follow-ups**: Add related sources to `research/queue.md`
+
+## MANDATORY: Research Checkpoint (Gate 2)
+
+Research MUST create a checkpoint to prove findings were documented.
+
+### Research File Requirement
+
+Create `research/active/{session_id}.md` with these **mandatory sections**:
+
+```markdown
+# Research: {Topic}
+
+**Session**: {session_id}
+**Date**: {timestamp}
+
+## Findings
+
+[Key discoveries - at least 3 bullet points required]
+
+## Sources
+
+[List of sources consulted - at least 1 required]
+
+## Confidence
+
+**Level**: Certain | Confident | Uncertain | Speculative
+**Percentage**: {0-100}%
+**Reasoning**: {why this confidence level}
+```
+
+### Checkpoint Creation
+
+After creating research file, create `.claude/checkpoints/research.json`:
+
+```json
+{
+  "session_id": "2026-01-19_14-30_task-description",
+  "research_file": "research/active/2026-01-19_14-30_task-description.md",
+  "has_findings": true,
+  "has_sources": true,
+  "has_confidence": true,
+  "sources_count": 3,
+  "confidence_level": "Confident",
+  "confidence_percentage": 85,
+  "key_findings": [
+    "Finding 1",
+    "Finding 2",
+    "Finding 3"
+  ],
+  "timestamp": "2026-01-19T14:45:00Z"
+}
+```
+
+### Validation
+
+Run: `.claude/scripts/validate-checkpoint.sh research`
+
+**MUST PASS** before proceeding to intent clarification or planning.
+
+### If Research Not Needed
+
+If task doesn't require research (e.g., simple code fix):
+
+```json
+{
+  "session_id": "2026-01-19_14-30_simple-fix",
+  "research_file": null,
+  "has_findings": false,
+  "has_sources": false,
+  "has_confidence": true,
+  "sources_count": 0,
+  "confidence_level": "Certain",
+  "confidence_percentage": 95,
+  "skip_reason": "Task is a simple code fix with clear requirements",
+  "timestamp": "2026-01-19T14:45:00Z"
+}
+```
 
 ## Research Termination Criteria
 
@@ -182,9 +264,23 @@ Similar patterns in our codebase (with file references).
 
 ## Integration with Other Skills
 
-- Works with: `planner` — when research reveals complex implementation work
-- Works with: `decision-checkpoint` — when multiple valid approaches are discovered
-- Works with: `knowledge-synthesis` — when patterns are ready to become skills
+- **Depends on**: `context-loader` (context-loaded.json must exist)
+- **Required by**: `planner`, `intent-discovery` (research.json must exist)
+- **Works with**: `decision-checkpoint` — when multiple valid approaches are discovered
+- **Works with**: `knowledge-synthesis` — when patterns are ready to become skills
+- **Validates via**: `checkpoint-validator` — checks Gate 2 requirements
+
+## Gate Enforcement
+
+This skill creates the **Gate 2 checkpoint** required for workflow progression:
+
+```
+context-loaded.json → research.json → intent-verified.json → plan-created.json
+        ↑                   ↑                  ↑                    ↑
+     Gate 1              Gate 2            Gate 3               Gate 5
+```
+
+Planning cannot proceed without valid `research.json` checkpoint.
 
 ---
 

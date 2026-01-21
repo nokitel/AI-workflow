@@ -14,6 +14,9 @@ provenance:
     - date: 2026-01-18
       reason: Added evolving summaries, fact extraction, tiered retrieval, memory decay
       session: audit/sessions/2026-01-18_traceability-implementation.md
+    - date: 2026-01-19
+      reason: Added checkpoint-based enforcement for memory updates
+      session: memory/handoffs/2026-01-19_enforcement-system-implementation.md
 ---
 
 # Memory Skill
@@ -473,6 +476,80 @@ If YES, which fact is more current/accurate based on timestamps?
 
 ---
 
+## Checkpoint Enforcement
+
+Memory updates are part of the verifiable workflow. After each task and at session end, memory updates create checkpoints.
+
+### Memory Update Checkpoint
+
+After fact extraction and summary evolution, create `.claude/checkpoints/memory-updated.json`:
+
+```json
+{
+  "session_id": "2026-01-19_12-00_enforcement-impl",
+  "updated_at": "2026-01-19T14:00:00Z",
+  "facts_extracted": [
+    {
+      "id": "fact-2026-01-19-001",
+      "content": "Checkpoint enforcement requires file-based verification",
+      "category": "decisions"
+    }
+  ],
+  "facts_count": 3,
+  "categories_updated": ["decisions", "project"],
+  "category_timestamps": {
+    "decisions": "2026-01-19T14:00:00Z",
+    "project": "2026-01-19T14:00:00Z"
+  },
+  "conflicts_resolved": 0,
+  "previous_checkpoint": ".claude/checkpoints/task-5-complete.json"
+}
+```
+
+### Validation Rules
+
+The memory-update-validator checks:
+1. `facts.json` has new entries with current session timestamp
+2. Category summary files have modification times >= session start
+3. Checkpoint references specific fact IDs that exist in facts.json
+4. No orphaned fact references
+
+### Per-Task Memory Updates
+
+During task execution, create incremental memory checkpoints:
+
+```json
+{
+  "session_id": "2026-01-19_12-00_enforcement-impl",
+  "task_id": 3,
+  "updated_at": "2026-01-19T12:30:00Z",
+  "facts_extracted": [
+    "fact-2026-01-19-003"
+  ],
+  "type": "task_increment"
+}
+```
+
+### Session-End Memory Checkpoint
+
+At session end, create final memory checkpoint:
+
+```json
+{
+  "session_id": "2026-01-19_12-00_enforcement-impl",
+  "type": "session_complete",
+  "updated_at": "2026-01-19T15:00:00Z",
+  "total_facts_extracted": 8,
+  "categories_evolved": ["coding", "decisions", "project"],
+  "hot_memory_cleared": true,
+  "summaries_rewritten": true
+}
+```
+
+This checkpoint is required before `session-complete.json` can be created.
+
+---
+
 ## Integration with Other Skills
 
 - Works with: `audit-tracker` — all memory operations logged
@@ -480,6 +557,8 @@ If YES, which fact is more current/accurate based on timestamps?
 - Works with: `verify` — verification may surface facts
 - Works with: `knowledge-synthesis` — patterns become skills
 - Works with: `planner` — plans load context via tiered retrieval
+- Works with: `task-executor` — memory updates after each task
+- Works with: `session-lifecycle` — memory checkpoint required before session close
 
 ---
 
