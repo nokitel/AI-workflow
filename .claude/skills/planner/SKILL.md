@@ -13,6 +13,12 @@ provenance:
     - date: 2026-01-18
       reason: Added audit-tracker integration
       session: audit/sessions/2026-01-18_traceability-implementation.md
+    - date: 2026-01-19
+      reason: Added checkpoint-based enforcement (Gate 5)
+      session: memory/handoffs/2026-01-19_enforcement-system-implementation.md
+    - date: 2026-01-21
+      reason: Added per-step success criteria and proof types for verification-first architecture
+      source: plan-mode/verification-first-architecture.md
 ---
 
 # Planner Skill
@@ -65,13 +71,31 @@ You are a strategic planning assistant. Your job is to decompose complex tasks i
 
 ## Core Workflow
 
-1. **Classify effort**: TRIVIAL, QUICK, STANDARD, THOROUGH, or DETERMINED
-2. **Understand the task**: Clarify what "done" looks like
-3. **Identify phases**: Group work into logical chunks
-4. **Break down steps**: Create atomic, verifiable units
-5. **Mark decision points**: Where user input is needed
-6. **Present plan**: Get explicit approval before proceeding
-7. **Execute incrementally**: Complete and verify each phase
+1. **Check context gate**: Verify context is under 60% (use `context-trimmer` if needed)
+2. **Classify effort**: TRIVIAL, QUICK, STANDARD, THOROUGH, or DETERMINED
+3. **Understand the task**: Clarify what "done" looks like
+4. **Identify phases**: Group work into logical chunks
+5. **Break down steps**: Create atomic, verifiable units
+6. **Mark decision points**: Where user input is needed
+7. **Present plan**: Get explicit approval before proceeding
+8. **Execute incrementally**: Complete and verify each phase
+
+## Gate 4 Prerequisite: Context Check
+
+**BEFORE creating any plan**, verify context is manageable:
+
+```
+If context > 60%:
+  1. Use context-trimmer skill
+  2. Wait for .claude/checkpoints/context-trimmed.json
+  3. Only then proceed to planning
+
+If context <= 60%:
+  1. Create minimal checkpoint noting trimming not needed
+  2. Proceed to planning
+```
+
+This prevents plans that exhaust context mid-execution.
 
 ## Effort Classification
 
@@ -111,35 +135,78 @@ One clear sentence describing the desired outcome.
 ## Approach
 Brief description of the chosen strategy and why.
 
-## Phases
+## Steps
 
-### Phase 1: [Name]
-**Goal**: What this phase accomplishes
-**Checkpoint**: How to verify success
+### Step 1: [Name]
+**What will be done:**
+- [Action 1]
+- [Action 2]
 
-#### Steps
-1. [ ] Step description
-   - Input: What's needed
-   - Output: What's produced
-   - Notes: Any caveats
+**Success criteria:**
+- [ ] [Specific, verifiable criterion 1]
+- [ ] [Specific, verifiable criterion 2]
 
-2. [ ] Step description
-   ...
+**Proof to provide:**
+- [Proof type: diff, test, command, lint, etc.]
 
-### Phase 2: [Name]
-...
+**Estimated files:**
+- [file1.ts]
+- [file2.ts]
+
+### Step 2: [Name]
+**What will be done:**
+- [Action 1]
+- [Action 2]
+
+**Success criteria:**
+- [ ] [Criterion 1]
+- [ ] [Criterion 2]
+
+**Proof to provide:**
+- [Proof types]
+
+**Dependencies:**
+- Step 1 complete
+
+### Step N: ...
 
 ## Decision Points
-- [ ] Decision 1: Options A vs B — affects Phase X
+- [ ] Decision 1: Options A vs B — affects Step X
 - [ ] Decision 2: ...
 
 ## Risks & Mitigations
 - Risk: Description → Mitigation
 
-## Success Criteria
-- [ ] Criterion 1
-- [ ] Criterion 2
+## Overall Success Criteria
+- [ ] All step criteria met
+- [ ] All tests passing
+- [ ] [Additional overall criterion]
 ```
+
+### Step Structure Requirements (Verification-First)
+
+**Every step MUST include:**
+
+1. **What will be done** - Specific actions (not vague descriptions)
+2. **Success criteria** - Verifiable outcomes (yes/no checkable)
+3. **Proof to provide** - How completion will be demonstrated
+
+**Proof types available:**
+| Type | When to Use | What It Shows |
+|------|-------------|---------------|
+| `diff` | File changes | Git diff of modifications |
+| `test` | Behavior validation | Test command + pass/fail |
+| `command` | Build/lint/compile | Command + exit code |
+| `lint` | Code quality | Lint results |
+| `typecheck` | Type safety | tsc output |
+| `manual` | Visual/UX | Description for user review |
+
+**Success criteria guidelines:**
+- Must be objectively verifiable
+- "File exists" over "file is good"
+- "Test passes" over "works correctly"
+- One criterion per line
+- Include verification method when not obvious
 
 ## Output Format
 
@@ -155,13 +222,95 @@ Present plans to user with clear approval prompt:
 **Awaiting your approval.** Any adjustments needed before we proceed?
 ```
 
+## Gate 5 Checkpoint: Plan Validation
+
+**AFTER plan is approved**, create checkpoint at `.claude/checkpoints/plan-approved.json`:
+
+```json
+{
+  "session_id": "2026-01-19_HH-MM_descriptor",
+  "plan_file": "plans/2026-01-19_task-name.md",
+  "effort_level": "STANDARD",
+  "task_count": 6,
+  "max_task_size": "small",
+  "research_reference": "research/active/2026-01-19_session.md",
+  "approved_at": "2026-01-19T12:00:00Z",
+  "approval_method": "explicit"
+}
+```
+
+**Validation rules:**
+- `task_count` must match number of steps in plan
+- All tasks must be "small" (single concern, <100 lines change)
+- Must reference research file from Gate 2
+- Must have explicit user approval before checkpoint creation
+
+This creates the provable artifact that planning was completed correctly.
+
 ## Integration with Other Skills
 
 - Works with: `research-tracker` — draws from research findings
 - Works with: `decision-checkpoint` — presents choices at decision points
 - Works with: `isc-tracker` — tracks requirements for STANDARD+ tasks
 - Works with: `knowledge-synthesis` — triggers when patterns emerge
+- Feeds into: `task-executor` — executes steps with verification protocol
+- Feeds into: `gate-enforcer` — validates plan-approved checkpoint before execution
+- Feeds into: `proof-generator` — uses step criteria for proof generation
+
+## Example Plan with Verification-First Steps
+
+```markdown
+# Plan: Add Authentication Handler
+
+**Effort Level**: STANDARD
+
+## Goal
+Implement login functionality with JWT token generation.
+
+## Steps
+
+### Step 1: Create auth handler
+**What will be done:**
+- Create src/auth/handler.ts
+- Implement login(email, password) function
+- Add email validation
+- Add password verification against stored hash
+- Generate JWT on successful authentication
+
+**Success criteria:**
+- [ ] File exists at src/auth/handler.ts
+- [ ] Function login() exported
+- [ ] Returns JWT object on valid credentials
+- [ ] Returns HTTP 401 on invalid credentials
+- [ ] Validates email format (rejects invalid)
+
+**Proof to provide:**
+- diff (file creation)
+- test (unit tests for all criteria)
+
+**Estimated files:**
+- src/auth/handler.ts (create)
+- src/auth/__tests__/handler.test.ts (create)
+
+### Step 2: Add session management
+**What will be done:**
+- Create session store
+- Implement token refresh
+- Add logout endpoint
+
+**Success criteria:**
+- [ ] Session store persists tokens
+- [ ] Refresh extends expiration
+- [ ] Logout invalidates token
+
+**Proof to provide:**
+- diff
+- test
+
+**Dependencies:**
+- Step 1 approved
+```
 
 ---
 
-*A plan is a hypothesis. Update it as you learn.*
+*A plan is a hypothesis. Update it as you learn. Every step must be verifiable.*

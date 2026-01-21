@@ -69,6 +69,61 @@
   "hooks": {
     "PreToolUse": [
       {
+        "name": "gate-enforcer-primary",
+        "description": "GATE ENFORCER: Run enforce-gate.sh before all Edit/Write operations",
+        "matcher": "(tool == 'Edit' || tool == 'Write') && !(tool_input.file_path matches '\\.claude/(checkpoints|data)/')",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/enforce-gate.sh all 2>&1 | head -20; if [ ${PIPESTATUS[0]} -ne 0 ]; then echo '\\n=== GATE_BLOCKED ===' >&2; echo 'Operation cannot proceed without required checkpoints.' >&2; echo '===================' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "gate-0-session",
+        "description": "GATE 0: Block Edit/Write if session checkpoint missing (fallback)",
+        "matcher": "(tool == 'Edit' || tool == 'Write') && !(tool_input.file_path matches '\\.claude/checkpoints/')",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f .claude/checkpoints/session.json ]; then echo '\\n=== GATE 0: SESSION BLOCKED ===' >&2; echo 'Cannot edit files: session.json checkpoint missing' >&2; echo 'Run: /session-lifecycle bootstrap' >&2; echo 'Validate: .claude/scripts/validate-checkpoint.sh session' >&2; echo '==============================\\n' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "gate-1-context",
+        "description": "GATE 1: Warn if context-loaded checkpoint missing before planning",
+        "matcher": "tool == 'Write' && tool_input.file_path matches 'plans/'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f .claude/checkpoints/context-loaded.json ]; then echo '[GATE 1] WARN: context-loaded.json missing - read required context first' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "gate-5-plan-approved",
+        "description": "GATE 5: Warn if plan not approved before task execution",
+        "matcher": "tool == 'Write' && tool_input.file_path matches '\\.claude/checkpoints/task-'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f .claude/checkpoints/plan-approved.json ]; then echo '[GATE 5] WARN: plan-approved.json missing - get plan approval first' >&2; fi"
+          }
+        ]
+      },
+      {
+        "name": "gate-7-verification-required",
+        "description": "GATE 7: Warn if verification missing before session complete",
+        "matcher": "tool == 'Write' && tool_input.file_path matches 'session-complete\\.json'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ ! -f .claude/checkpoints/verification.json ]; then echo '[GATE 7] BLOCKED: verification.json required before session-complete' >&2; fi"
+          }
+        ]
+      },
+      {
         "name": "tmux-reminder",
         "description": "Remind to use tmux for long-running commands",
         "matcher": "tool == 'Bash' && tool_input.command matches '(npm|pnpm|yarn|cargo|pytest|pip|docker|make)'",
@@ -98,6 +153,28 @@
           {
             "type": "command",
             "command": "echo '[Hook] About to push to remote - verify changes are ready' >&2"
+          }
+        ]
+      },
+      {
+        "name": "pre-research-verification",
+        "description": "GATE: Warn before creating research findings without verification",
+        "matcher": "tool == 'Write' && tool_input.file_path matches 'research/findings/'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '' >&2; echo '=== PRE-RESEARCH GATE ===' >&2; echo 'Before creating findings, verify:' >&2; echo '  1. Checked research/sources.md for existing entry?' >&2; echo '  2. Ran: .claude/scripts/check-source-exists.sh <url>' >&2; echo '  3. Invoked /research-tracker skill?' >&2; echo 'If source exists, READ existing findings first!' >&2; echo '==========================' >&2; echo '' >&2"
+          }
+        ]
+      },
+      {
+        "name": "step-agreement-reminder",
+        "description": "GATE: Remind about step agreement before source code modifications",
+        "matcher": "(tool == 'Edit' || tool == 'Write') && tool_input.file_path matches '\\.(ts|tsx|js|jsx|py|go|rs|java)$'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "current_step=$(ls -1 .claude/checkpoints/step-*-agreement.json 2>/dev/null | wc -l | tr -d ' '); if [ ! -f \".claude/checkpoints/step-${current_step:-1}-agreement.json\" ] && [ ! -f .claude/checkpoints/step-1-agreement.json ]; then echo '\\n[GATE] Step agreement checkpoint missing for code modifications' >&2; echo 'Present step agreement to user first: what will be done, success criteria, proof to provide' >&2; fi"
           }
         ]
       }
@@ -135,17 +212,28 @@
             "command": "echo \"[Audit] $(date -Iseconds) | FILE_EDIT | $TOOL_INPUT_FILE_PATH\" >> audit/log.md 2>/dev/null || true"
           }
         ]
+      },
+      {
+        "name": "gate-metrics-tracker",
+        "description": "Track gate pass after successful Edit/Write",
+        "matcher": "tool == 'Edit' || tool == 'Write'",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[$(date -Iseconds)] gate:pass file:$TOOL_INPUT_FILE_PATH\" >> .claude/data/gate-checks.log 2>/dev/null || true"
+          }
+        ]
       }
     ],
     "Stop": [
       {
         "name": "session-end-enforcement",
-        "description": "ENFORCE session teardown protocol",
+        "description": "ENFORCE session teardown protocol with checkpoint validation",
         "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "echo '\\n=== MANDATORY SESSION TEARDOWN ===' >&2; echo 'REQUIRED before session ends:' >&2; echo '  1. Extract facts to memory/facts/facts.json' >&2; echo '  2. Evolve category summaries' >&2; echo '  3. Close audit session entry' >&2; echo '  4. Create handoff if work incomplete' >&2; echo 'Use: /session-lifecycle teardown' >&2; echo '==================================\\n' >&2"
+            "command": "echo '\\n=== SESSION END CHECK ===' >&2; if [ -f .claude/checkpoints/session-complete.json ]; then echo '[PASS] Session properly closed with checkpoint' >&2; else echo '[FAIL] session-complete.json checkpoint MISSING' >&2; echo '' >&2; echo 'REQUIRED before session ends:' >&2; echo '  1. Extract facts to memory/facts/facts.json' >&2; echo '  2. Evolve category summaries' >&2; echo '  3. Close audit session entry' >&2; echo '  4. Create .claude/checkpoints/session-complete.json' >&2; echo '  5. Create handoff if work incomplete' >&2; echo '' >&2; echo 'Run: /session-lifecycle teardown' >&2; fi; echo '=========================\\n' >&2"
           }
         ]
       }
@@ -193,6 +281,36 @@
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
       "disabled": true
+    },
+    "supabase": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-supabase"],
+      "disabled": true,
+      "_comment": "Database operations for Supabase projects"
+    },
+    "firecrawl": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/mcp-server-firecrawl"],
+      "disabled": true,
+      "_comment": "Web scraping and content extraction"
+    },
+    "vercel": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-vercel"],
+      "disabled": true,
+      "_comment": "Vercel deployment management"
+    },
+    "railway": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-railway"],
+      "disabled": true,
+      "_comment": "Railway deployment management"
+    },
+    "cloudflare": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-cloudflare"],
+      "disabled": true,
+      "_comment": "Cloudflare workers and edge functions"
     }
   },
   "plugins": {

@@ -1,0 +1,67 @@
+{
+  "last_updated": "2026-01-21T00:00:00Z",
+  "total_sessions": 0,
+  "total_steps_executed": 0,
+  "total_corrections": 0,
+
+  "gates": {
+    "session": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    },
+    "intent": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    },
+    "plan": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    },
+    "step-agreement": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    },
+    "step-proof": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    },
+    "step-approval": {
+      "checks": 0,
+      "passes": 0,
+      "blocks": 0,
+      "success_rate": 0,
+      "current_streak": 0,
+      "longest_streak": 0
+    }
+  },
+
+  "trust_level": "new",
+  "trust_score": 0,
+
+  "relaxations_approved": [],
+  "relaxations_declined": [],
+
+  "recent_events": [],
+
+  "reset_history": []
+}

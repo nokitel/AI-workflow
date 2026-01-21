@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step-approval-schema.json",
+  "title": "Step Approval Checkpoint",
+  "description": "Schema for step approval checkpoints in the verification-first architecture",
+  "type": "object",
+  "required": [
+    "session_id",
+    "step_number",
+    "step_name",
+    "proof_reference",
+    "proof_version",
+    "approved",
+    "approved_at"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Unique identifier for the session",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}_[a-z0-9-]+$"
+    },
+    "step_number": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Sequential step number within the plan"
+    },
+    "step_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name for the step"
+    },
+    "proof_reference": {
+      "type": "string",
+      "description": "Path to the step proof checkpoint"
+    },
+    "proof_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version of proof that was approved"
+    },
+    "approved": {
+      "type": "boolean",
+      "const": true,
+      "description": "Must be true - indicates explicit approval"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when user approved"
+    },
+    "approval_method": {
+      "type": "string",
+      "enum": ["explicit", "implicit_trust", "batch"],
+      "default": "explicit",
+      "description": "How approval was obtained"
+    },
+    "user_comments": {
+      "type": "string",
+      "description": "Optional comments from user at approval"
+    },
+    "corrections_required": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Number of corrections before approval"
+    },
+    "correction_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths to correction checkpoints if any"
+    },
+    "files_modified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Final list of files modified in this step"
+    },
+    "facts_extracted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Facts learned during this step"
+    },
+    "lessons_learned": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lessons from corrections (if any)"
+    },
+    "next_step": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean"
+        }
+      },
+      "description": "Information about the next step"
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "time_to_complete_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time from agreement to approval"
+        },
+        "lines_changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tests_added": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Metrics for this step"
+    }
+  },
+  "examples": [
+    {
+      "session_id": "2026-01-21_10-00_auth-feature",
+      "step_number": 1,
+      "step_name": "Create auth handler",
+      "proof_reference": ".claude/checkpoints/step-1-proof.json",
+      "proof_version": 2,
+      "approved": true,
+      "approved_at": "2026-01-21T11:15:00Z",
+      "approval_method": "explicit",
+      "user_comments": "Looks good after the 401 fix",
+      "corrections_required": 1,
+      "correction_references": [
+        ".claude/checkpoints/step-1-correction-1.json"
+      ],
+      "files_modified": [
+        "src/auth/handler.ts",
+        "src/auth/__tests__/handler.test.ts"
+      ],
+      "facts_extracted": [
+        "Auth handler uses JWT for tokens",
+        "Password verification uses bcrypt"
+      ],
+      "lessons_learned": [
+        "Use HTTP 401 for auth failures, not 400"
+      ],
+      "next_step": {
+        "number": 2,
+        "name": "Add session management",
+        "ready": true
+      },
+      "metrics": {
+        "time_to_complete_ms": 3600000,
+        "lines_changed": 45,
+        "tests_added": 3
+      }
+    }
+  ]
+}

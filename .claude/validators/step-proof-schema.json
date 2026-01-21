@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step-proof-schema.json",
+  "title": "Step Proof Checkpoint",
+  "description": "Schema for step proof checkpoints in the verification-first architecture",
+  "type": "object",
+  "required": [
+    "session_id",
+    "step_number",
+    "step_name",
+    "agreement_reference",
+    "generated_at",
+    "version",
+    "proofs",
+    "criteria_evaluation",
+    "all_criteria_met"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Unique identifier for the session",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}_[a-z0-9-]+$"
+    },
+    "step_number": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Sequential step number within the plan"
+    },
+    "step_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name for the step"
+    },
+    "agreement_reference": {
+      "type": "string",
+      "description": "Path to the step agreement checkpoint"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when proof was generated"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Proof version (increments on corrections)"
+    },
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["diff", "test", "command", "lint", "typecheck", "screenshot", "manual"]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": { "type": "string" },
+                "status": { "type": "string", "enum": ["created", "modified", "deleted"] },
+                "lines_added": { "type": "integer", "minimum": 0 },
+                "lines_removed": { "type": "integer", "minimum": 0 },
+                "content_hash": { "type": "string" }
+              }
+            }
+          },
+          "git_diff": {
+            "type": "string",
+            "description": "Git diff output"
+          },
+          "command": {
+            "type": "string",
+            "description": "Command that was executed"
+          },
+          "exit_code": {
+            "type": "integer",
+            "description": "Exit code of command"
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of tests passed"
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of tests failed"
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of tests skipped"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Duration in milliseconds"
+          },
+          "output": {
+            "type": "string",
+            "description": "Command or test output"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_checked": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "Array of proof artifacts"
+    },
+    "criteria_evaluation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "met"],
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "The success criterion being evaluated"
+          },
+          "met": {
+            "type": "boolean",
+            "description": "Whether the criterion was met"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Evidence supporting the evaluation"
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "Evaluation of each success criterion"
+    },
+    "all_criteria_met": {
+      "type": "boolean",
+      "description": "True if all criteria passed"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Human-readable summary of proof"
+    },
+    "previous_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "generated_at", "outcome"],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["approved", "rejected", "superseded"]
+          },
+          "user_comments": {
+            "type": "string"
+          },
+          "correction_reference": {
+            "type": "string",
+            "description": "Path to correction checkpoint if rejected"
+          }
+        }
+      },
+      "description": "History of previous proof versions"
+    }
+  },
+  "examples": [
+    {
+      "session_id": "2026-01-21_10-00_auth-feature",
+      "step_number": 1,
+      "step_name": "Create auth handler",
+      "agreement_reference": ".claude/checkpoints/step-1-agreement.json",
+      "generated_at": "2026-01-21T10:45:00Z",
+      "version": 1,
+      "proofs": [
+        {
+          "type": "diff",
+          "files": [
+            {
+              "path": "src/auth/handler.ts",
+              "status": "created",
+              "lines_added": 45,
+              "lines_removed": 0,
+              "content_hash": "sha256:abc123..."
+            }
+          ],
+          "git_diff": "--- /dev/null\n+++ b/src/auth/handler.ts\n..."
+        },
+        {
+          "type": "test",
+          "command": "npm test src/auth/__tests__/handler.test.ts",
+          "exit_code": 0,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "duration_ms": 1250,
+          "output": "PASS src/auth/__tests__/handler.test.ts\n..."
+        }
+      ],
+      "criteria_evaluation": [
+        {
+          "criterion": "File exists at src/auth/handler.ts",
+          "met": true,
+          "evidence": "File created with 45 lines"
+        },
+        {
+          "criterion": "Returns JWT on valid credentials",
+          "met": true,
+          "evidence": "Test 'returns JWT on valid credentials' passed"
+        },
+        {
+          "criterion": "Returns HTTP 401 on invalid credentials",
+          "met": true,
+          "evidence": "Test 'returns 401 on invalid credentials' passed"
+        }
+      ],
+      "all_criteria_met": true,
+      "summary": "All 3 success criteria met. 3/3 tests passing."
+    }
+  ]
+}

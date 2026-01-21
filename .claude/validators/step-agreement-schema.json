@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "step-agreement-schema.json",
+  "title": "Step Agreement Checkpoint",
+  "description": "Schema for step agreement checkpoints in the verification-first architecture",
+  "type": "object",
+  "required": [
+    "session_id",
+    "step_number",
+    "step_name",
+    "what_will_be_done",
+    "success_criteria",
+    "proof_to_provide",
+    "user_agreed",
+    "agreed_at"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Unique identifier for the session (format: YYYY-MM-DD_HH-MM_descriptor)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}_[a-z0-9-]+$"
+    },
+    "step_number": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Sequential step number within the plan"
+    },
+    "step_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name for the step"
+    },
+    "what_will_be_done": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "List of specific actions to be taken"
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion"],
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "Specific, verifiable success criterion"
+          },
+          "verification_method": {
+            "type": "string",
+            "enum": ["file_exists", "test_passes", "command_succeeds", "manual_review", "diff_check"],
+            "description": "How this criterion will be verified"
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "List of criteria that must be met for step completion"
+    },
+    "proof_to_provide": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["diff", "test", "command", "lint", "typecheck", "screenshot", "manual"]
+      },
+      "minItems": 1,
+      "description": "Types of proof that will be generated"
+    },
+    "user_agreed": {
+      "type": "boolean",
+      "const": true,
+      "description": "Must be true - indicates user explicitly agreed"
+    },
+    "agreed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when user agreed"
+    },
+    "plan_reference": {
+      "type": "string",
+      "description": "Reference to the step in the plan file"
+    },
+    "previous_approval_reference": {
+      "type": "string",
+      "description": "Reference to previous step's approval checkpoint (null for step 1)"
+    },
+    "estimated_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Files expected to be modified"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Prerequisites that must be complete"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional context or caveats"
+    }
+  },
+  "examples": [
+    {
+      "session_id": "2026-01-21_10-00_auth-feature",
+      "step_number": 1,
+      "step_name": "Create auth handler",
+      "what_will_be_done": [
+        "Create src/auth/handler.ts",
+        "Implement login(email, password) function",
+        "Add email validation",
+        "Add password verification",
+        "Generate JWT on success"
+      ],
+      "success_criteria": [
+        {
+          "criterion": "File exists at src/auth/handler.ts",
+          "verification_method": "file_exists"
+        },
+        {
+          "criterion": "Returns JWT on valid credentials",
+          "verification_method": "test_passes"
+        },
+        {
+          "criterion": "Returns HTTP 401 on invalid credentials",
+          "verification_method": "test_passes"
+        }
+      ],
+      "proof_to_provide": ["diff", "test"],
+      "user_agreed": true,
+      "agreed_at": "2026-01-21T10:15:00Z",
+      "plan_reference": "plans/2026-01-21_auth-feature.md#step-1",
+      "previous_approval_reference": null,
+      "estimated_files": ["src/auth/handler.ts", "src/auth/__tests__/handler.test.ts"]
+    }
+  ]
+}
